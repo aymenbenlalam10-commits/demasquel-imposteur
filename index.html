@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démasqué AYB : qui est l’imposteur ?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b2140;--bg:#faf6f0;--box:#fff;--line:#e6dcec;--plum:#5b3a8e;--coral:#e8645a;--green:#1f8a72;--gold:#e9a93b}
+body.jeu{color-scheme:dark;--ink:#f6f0ff;--bg:#221a38;--box:#30264c;--line:#4a3d70}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 'Bricolage Grotesque',system-ui,sans-serif;transition:background .4s}
+main{max-width:27rem;margin:auto;padding:3.8rem 1.2rem 2rem;text-align:center}
+header h1{margin:0;font:600 clamp(2.8rem,14vw,4rem)/1.1 'Fraunces',Georgia,serif;color:var(--plum)}
+body.jeu header h1{font-size:2.1rem;color:var(--gold)}header p{margin:.2rem 0 .8rem}header svg{width:100%}
+body.jeu header svg,body.jeu header p{display:none}
+section{background:var(--box);border:1px solid var(--line);border-radius:22px;padding:1.1rem;margin:1rem 0;box-shadow:0 10px 30px #2b214012}
+input,select,button{font:inherit;width:100%;padding:.85rem 1rem;margin:.35rem 0;border-radius:99px}
+input,select{background:var(--box);border:1.5px solid var(--line);color:var(--ink);text-align:center}input[type=range]{padding:0;accent-color:var(--coral)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{cursor:pointer;border:0;font-weight:800;color:#fff;background:var(--plum);box-shadow:0 6px 16px #2b214030;transition:transform .12s}
+button:active{transform:scale(.97)}button:disabled{opacity:.4}
+.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+button[data-a=create],button[data-a=start]{background:var(--coral)}button[data-a=enter],button[data-a=found],button[data-a=next]{background:var(--green)}
+.duo{display:flex;gap:.8rem;align-items:stretch;direction:ltr}.duo>*{flex:1;min-width:0}.duo section{margin:0;padding:.8rem}
+.duo button[data-a=create]{border-radius:22px;margin:0;font-size:1.2rem}.rej input{text-transform:uppercase}
+.aide{width:3rem;height:3rem;padding:0;border-radius:50%;margin-top:1rem}
+.carte{display:block;position:relative;width:15rem;height:21rem;margin:1rem auto;padding:1.2rem;border-radius:22px;background:#fffaf2;color:#2b2140;border:8px solid #fff;box-shadow:0 0 0 1px #e9a93b,0 20px 40px #0006}
+.carte::after{content:"";position:absolute;inset:8px;border:1.5px solid #e9a93b88;border-radius:12px;pointer-events:none}
+.carte.dos{background:radial-gradient(circle,#e9a93b 0 2.2rem,transparent 2.3rem 2.8rem,#e9a93b66 2.9rem 3rem,transparent 3.1rem),linear-gradient(150deg,#6d48a8,#382362);color:#fff}
+.carte.dos strong{position:absolute;left:1rem;right:1rem;bottom:2rem;font-size:1.3rem}
+.carte.traitre{background:linear-gradient(150deg,#d9364a,#8e1430);color:#fff}
+.carte i{position:absolute;font-style:normal;color:#e9a93b}.carte i:nth-of-type(1){top:1rem;left:1.1rem}.carte i:nth-of-type(2){top:1rem;right:1.1rem}.carte i:nth-of-type(3){bottom:1rem;left:1.1rem}.carte i:nth-of-type(4){bottom:1rem;right:1.1rem}
+.carte strong{display:block;font:600 2.3rem/1.15 'Fraunces',Georgia,serif;margin:.8rem 0;overflow-wrap:anywhere}
+.flip{animation:flip .5s ease-out}@keyframes flip{from{transform:rotateY(90deg)}}@media(prefers-reduced-motion:reduce){.flip{animation:none}}
+.big,#app b.big{font-size:1.8rem;font-weight:800;color:var(--gold);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));gap:.7rem;margin:1rem 0;font-size:.85rem;overflow-wrap:anywhere}
+.grid>*{background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:.6rem .2rem;margin:0;box-shadow:none}
+.av{display:grid;place-items:center;width:3.2rem;height:3.2rem;margin:0 auto .3rem;border-radius:50%;font-weight:800;color:#fff}
+.c0{background:var(--coral)}.c1{background:#4b6fd0}.c2{background:var(--green)}.c3{background:#8a55b8}.off{opacity:.4}
+.steps{display:flex;gap:.3rem}.steps span{flex:1;font-size:.85rem;border-bottom:3px solid var(--line)}.steps .on{border-color:var(--gold);font-weight:800}
+#gear{position:fixed;top:8px;right:8px;width:auto;padding:.4rem .9rem;z-index:3}
+#set{position:fixed;inset:0;background:#1a1230cc;z-index:2;overflow:auto;padding:3.8rem 1rem 1rem;text-align:center}#set section{max-width:27rem;margin:auto}
+#msg{color:var(--coral);font-weight:800}
+
+:root,body.jeu{color-scheme:dark;--ink:#f4eeee;--bg:#000;--box:#111;--line:#3a1519;--plum:#e3192d;--coral:#e3192d;--green:#2a2a2a;--gold:#ff3347}
+body{background:radial-gradient(ellipse at 50% -10%,#4a050d,#000 55%) fixed #000}
+header h1{color:#fff;text-shadow:0 0 18px #e3192d,0 3px 0 #7a0a14}body.jeu header h1{color:#fff}
+.alt{border-color:#e3192d88}button[data-a=enter],button[data-a=next],button[data-a=found]{background:#1c1c1c;border:2px solid #e3192d}
+section,.grid>*{border-color:#4a1a20;box-shadow:0 10px 30px #e3192d14}.c1{background:#555}.c2{background:#8e0f1c}.c3{background:#2e2e2e}
+.carte{background:#f8f3ea;color:#111;border-color:#fff;box-shadow:0 0 34px #e3192d55,0 20px 40px #000}
+.carte i{color:#111;font-size:1.7rem}.carte i.r{color:#c4101f}
+.carte.dos{background:radial-gradient(circle,#000 0 2.6rem,#e3192d 2.7rem 2.9rem,transparent 3rem),repeating-linear-gradient(45deg,transparent 0 10px,#e3192d55 10px 12px),repeating-linear-gradient(-45deg,transparent 0 10px,#e3192d55 10px 12px),#0b0b0b;color:#fff}
+.carte.traitre{background:radial-gradient(#d0142a,#5c040e);color:#fff}.carte.traitre i,.carte.dos i,.carte.traitre i.r,.carte.dos i.r{color:#fff}
+#rev{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center}
+#rev[hidden]{display:none}#rev button{max-width:15rem}
+.grid>.sus{border:2px solid #ff3347;box-shadow:0 0 18px #ff3347,inset 0 0 14px #e3192d66;animation:lueur 1.2s infinite alternate}.grid>.mien{background:#5c040e}
+@keyframes lueur{to{box-shadow:0 0 6px #ff3347}}@media(prefers-reduced-motion:reduce){.grid>.sus{animation:none}}
+.emo{display:block;font-size:4.5rem;line-height:1.2}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(#ff3347 1.5px,transparent 2.5px) 0 0/90px 130px,radial-gradient(#ff334788 1px,transparent 2px) 40px 60px/70px 110px;opacity:.35;animation:braises 14s linear infinite}
+@keyframes braises{to{background-position:0 -1300px,40px -1040px}}@media(prefers-reduced-motion:reduce){body::after{animation:none}}
+.chef::before{content:"👑";display:block}
+.auteur{font-size:1.45rem;margin:.4rem 0 .6rem;color:#fff}.auteur b{display:block;font-size:1.9rem;color:#ff3347}
+body.jeu .auteur{font-size:.8rem;opacity:.75;margin:0}body.jeu .auteur b{display:inline;font-size:inherit;color:inherit}
+
+/* ---------- Intro cinématique : fuite puis poursuite ---------- */
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;padding:0;background:#03050a;color:#fff;text-align:center;transition:opacity .55s ease,visibility .55s ease}
+#intro[hidden]{display:none}
+#intro.leaving{opacity:0;visibility:hidden;pointer-events:none}
+#intro .intro-inner{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center}
+#intro h2{position:absolute;z-index:4;top:5vh;left:0;right:0;margin:0;font:800 clamp(1.7rem,7vw,3.8rem)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:.1em;text-shadow:0 0 24px #e3192d99}
+#intro p{position:absolute;z-index:4;top:calc(5vh + clamp(2.2rem,8vw,4.2rem));left:1rem;right:1rem;margin:.5rem auto;color:#d9e2f2;font-size:clamp(.8rem,2.6vw,1.05rem)}
+#intro svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;filter:drop-shadow(0 16px 30px #000b)}
+#intro .road{fill:#10141e}.intro-city{fill:#161c29}.intro-window{fill:#39465c;opacity:.5}
+#intro .runner-limbs{transform-box:fill-box;transform-origin:top center;animation:limb-sprint .28s ease-in-out infinite alternate}
+#intro .runner-limbs.reverse{animation-direction:alternate-reverse}
+#intro .masked-runner{animation:masked-chase 5.3s cubic-bezier(.45,0,.6,1) both}
+#intro .masked-head{transform-box:fill-box;transform-origin:50% 80%;animation:look-back 5.3s both}
+#intro .police-group{animation:police-chase 5s cubic-bezier(.4,0,.6,1) 7.8s both}
+#intro .police-person{transform-box:fill-box;transform-origin:center bottom;animation:person-bob .3s ease-in-out infinite alternate}
+#intro .police-person:nth-child(even){animation-delay:-.15s}
+#intro .flash-screen{position:absolute;z-index:2;inset:0;pointer-events:none;opacity:0;animation:screen-flash 2.45s steps(1,end) 5.25s both}
+#intro .skip-intro{position:absolute;z-index:8;bottom:max(18px,env(safe-area-inset-bottom));right:18px;width:auto;min-width:9rem;padding:.65rem 1.2rem;background:#111827;border:1px solid #ffffff66;box-shadow:0 0 18px #168cff44}
+@keyframes limb-sprint{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes person-bob{from{translate:0 0}to{translate:0 -7px}}
+/* Le personnage arrive de la droite, s'arrête au milieu, regarde derrière lui, puis fuit à gauche. */
+@keyframes masked-chase{0%{transform:translate(115vw,0)}22%{transform:translate(0,0)}56%{transform:translate(0,0)}100%{transform:translate(-125vw,0)}}
+@keyframes look-back{0%,34%{transform:rotate(0)}43%,57%{transform:rotate(38deg)}70%,100%{transform:rotate(0)}}
+/* Flash bleu/rouge sur tout l'écran, puis six poursuivants traversent, s'arrêtent et repartent à gauche. */
+@keyframes screen-flash{0%,8%,16%,24%,32%,40%,48%,56%,64%,72%,80%,88%{opacity:1;background:#087dff}4%,12%,20%,28%,36%,44%,52%,60%,68%,76%,84%,92%{opacity:1;background:#f20c2e}96%,100%{opacity:0}}
+@keyframes police-chase{0%{transform:translate(120vw,0)}34%{transform:translate(0,0)}56%{transform:translate(0,0)}100%{transform:translate(-125vw,0)}}
+@media(prefers-reduced-motion:reduce){#intro *,#intro *::before{animation:none!important}#intro .masked-runner{transform:translate(0,0)}#intro .police-group{transform:translate(0,0)}#intro .flash-screen{display:none}#intro{transition:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Introduction animée de Démasqué AYB">
+  <div class="intro-inner">
+    <h2>DÉMASQUÉ AYB</h2>
+    <p>Il s'échappe… mais la poursuite commence.</p>
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Un homme masqué arrive de la droite, regarde derrière lui et s'enfuit à gauche. Des gyrophares bleus et rouges clignotent, puis six poursuivants traversent la scène.">
+      <defs>
+        <linearGradient id="introNight" x2="0" y2="1"><stop stop-color="#101827"/><stop offset=".68" stop-color="#080b12"/><stop offset="1" stop-color="#020306"/></linearGradient>
+        <linearGradient id="introGround" x2="0" y2="1"><stop stop-color="#151b27"/><stop offset="1" stop-color="#030407"/></linearGradient>
+        <radialGradient id="introBlueGlow"><stop stop-color="#168cff" stop-opacity=".55"/><stop offset="1" stop-color="#168cff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="introRedGlow"><stop stop-color="#ff1738" stop-opacity=".5"/><stop offset="1" stop-color="#ff1738" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#introNight)"/>
+      <ellipse cx="170" cy="210" rx="330" ry="260" fill="url(#introBlueGlow)"/>
+      <ellipse cx="1030" cy="210" rx="330" ry="260" fill="url(#introRedGlow)"/>
+      <g class="intro-city">
+        <path d="M0 420V205h130v215H0m150 0V125h155v295H150m175 0V245h120v175H325m520 0V190h145v230H845m165 0V95h190v325h-190"/>
+      </g>
+      <g class="intro-window">
+        <path d="M30 245h22v34H30m55-34h22v34H85M180 165h25v35h-25m55 0h25v35h-25m-80 55h25v35h-25m80 0h25v35h-25M875 225h25v38h-25m55-70h25v38h-25m85-40h25v38h-25m65 75h25v38h-25"/>
+      </g>
+      <path d="M0 420H1200V700H0Z" fill="url(#introGround)"/>
+      <path d="M0 565H1200" stroke="#dce6f7" stroke-opacity=".16" stroke-width="4" stroke-dasharray="65 45"/>
+      <path d="M0 425H1200" stroke="#fff" stroke-opacity=".1" stroke-width="3"/>
+      <!-- Silhouette du véhicule et gyrophares : éclats bleu/rouge sur toute la scène ensuite. -->
+      <g transform="translate(80 355)">
+        <path d="M0 60q8-42 45-50h100q40 8 55 50v38H0Z" fill="#090d15" stroke="#59667a" stroke-width="4"/>
+        <path d="M35 14h112l25 38H15Z" fill="#1a2638" stroke="#66758d" stroke-width="3"/>
+        <rect x="55" y="-5" width="34" height="15" rx="5" fill="#168cff"/>
+        <rect x="99" y="-5" width="34" height="15" rx="5" fill="#ff1738"/>
+        <circle cx="42" cy="98" r="17" fill="#020306" stroke="#66758d" stroke-width="5"/><circle cx="155" cy="98" r="17" fill="#020306" stroke="#66758d" stroke-width="5"/>
+      </g>
+      <!-- L'homme masqué : entrée depuis la droite, arrêt au centre, regard en arrière, fuite à gauche. -->
+      <g class="masked-runner" transform="translate(0 0)">
+        <g transform="translate(600 435)">
+          <path d="M-48 115Q-55 45-30 5L-16-30H25L42 8Q62 65 50 115Z" fill="#080b12" stroke="#a20e25" stroke-width="5"/>
+          <g class="masked-head">
+            <path d="M-47-35Q-65-110 0-125Q65-110 47-35L35 15H-35Z" fill="#07090e" stroke="#d71935" stroke-width="5"/>
+            <ellipse cy="-48" rx="34" ry="42" fill="#151b27" stroke="#596273" stroke-width="3"/>
+            <path d="M-25-55l19 8-19 8m50-16-19 8 19 8" fill="#ff3347"/>
+            <path d="M-28-15H28L20 3H-20Z" fill="#080b12"/>
+          </g>
+          <g class="runner-limbs" stroke="#080b12" stroke-width="25" stroke-linecap="round"><path d="M-25 105L-70 170"/><path d="M25 105L70 160"/></g>
+          <g class="runner-limbs reverse" stroke="#080b12" stroke-width="22" stroke-linecap="round"><path d="M-38 25L-88 65"/><path d="M38 25L88 65"/></g>
+        </g>
+      </g>
+      <!-- Six personnes qui arrivent après les flashes, marquent un arrêt, puis repartent vers la gauche. -->
+      <g class="police-group">
+        <g transform="translate(600 455)">
+          <g class="police-person" transform="translate(-245 0) scale(.8)"><circle cy="-90" r="25" fill="#05070b"/><path d="M-34-60Q0-80 34-60L44 55H-44Z" fill="#293346"/><path d="M-25 50L-48 130M25 50L48 130" stroke="#05070b" stroke-width="24" stroke-linecap="round"/><path d="M-28-45L-66 15M28-45L66 15" stroke="#293346" stroke-width="18" stroke-linecap="round"/></g>
+          <g class="police-person" transform="translate(-150 -8) scale(.9)"><circle cy="-90" r="25" fill="#05070b"/><path d="M-34-60Q0-80 34-60L44 55H-44Z" fill="#364156"/><path d="M-25 50L-48 130M25 50L48 130" stroke="#05070b" stroke-width="24" stroke-linecap="round"/><path d="M-28-45L-66 15M28-45L66 15" stroke="#364156" stroke-width="18" stroke-linecap="round"/></g>
+          <g class="police-person" transform="translate(-55 5) scale(.82)"><circle cy="-90" r="25" fill="#05070b"/><path d="M-34-60Q0-80 34-60L44 55H-44Z" fill="#273246"/><path d="M-25 50L-48 130M25 50L48 130" stroke="#05070b" stroke-width="24" stroke-linecap="round"/><path d="M-28-45L-66 15M28-45L66 15" stroke="#273246" stroke-width="18" stroke-linecap="round"/></g>
+          <g class="police-person" transform="translate(55 -3) scale(.88)"><circle cy="-90" r="25" fill="#05070b"/><path d="M-34-60Q0-80 34-60L44 55H-44Z" fill="#303b50"/><path d="M-25 50L-48 130M25 50L48 130" stroke="#05070b" stroke-width="24" stroke-linecap="round"/><path d="M-28-45L-66 15M28-45L66 15" stroke="#303b50" stroke-width="18" stroke-linecap="round"/></g>
+          <g class="police-person" transform="translate(155 8) scale(.78)"><circle cy="-90" r="25" fill="#05070b"/><path d="M-34-60Q0-80 34-60L44 55H-44Z" fill="#273246"/><path d="M-25 50L-48 130M25 50L48 130" stroke="#05070b" stroke-width="24" stroke-linecap="round"/><path d="M-28-45L-66 15M28-45L66 15" stroke="#273246" stroke-width="18" stroke-linecap="round"/></g>
+          <g class="police-person" transform="translate(245 0) scale(.82)"><circle cy="-90" r="25" fill="#05070b"/><path d="M-34-60Q0-80 34-60L44 55H-44Z" fill="#354157"/><path d="M-25 50L-48 130M25 50L48 130" stroke="#05070b" stroke-width="24" stroke-linecap="round"/><path d="M-28-45L-66 15M28-45L66 15" stroke="#354157" stroke-width="18" stroke-linecap="round"/></g>
+        </g>
+      </g>
+    </svg>
+    <div class="flash-screen" aria-hidden="true"></div>
+    <button class="skip-intro" id="skipIntro">Passer l’intro</button>
+  </div>
+</div>
+<button id="gear">⚙ Réglages</button><div id="set" hidden></div><div id="rev" hidden></div><main><header><h1>Démasqué AYB</h1><div class="auteur">Développé par <b>Aymen BenLalam</b></div><p>Qui est l’imposteur ?</p><svg viewBox='0 0 360 210' role='img' aria-label='Des silhouettes à capuche dans le noir, une seule a les yeux rouges'><defs><radialGradient id='rg'><stop stop-color='#e3192d' stop-opacity='.75'/><stop offset='1' stop-color='#e3192d' stop-opacity='0'/></radialGradient></defs><rect width='360' height='210' rx='20' fill='#050505'/><ellipse cx='180' cy='95' rx='120' ry='115' fill='url(#rg)'/><g transform='translate(55 105) scale(0.85)' fill='#1a1a1a'><path d='M-48 100q2-46 26-54q-18-62 22-70q40 8 22 70q24 8 26 54z'/><ellipse cy='10' rx='17' ry='23' fill='#000'/></g><g transform='translate(305 105) scale(0.85)' fill='#1a1a1a'><path d='M-48 100q2-46 26-54q-18-62 22-70q40 8 22 70q24 8 26 54z'/><ellipse cy='10' rx='17' ry='23' fill='#000'/></g><g transform='translate(110 95) scale(1)' fill='#242424'><path d='M-48 100q2-46 26-54q-18-62 22-70q40 8 22 70q24 8 26 54z'/><ellipse cy='10' rx='17' ry='23' fill='#000'/></g><g transform='translate(250 95) scale(1)' fill='#242424'><path d='M-48 100q2-46 26-54q-18-62 22-70q40 8 22 70q24 8 26 54z'/><ellipse cy='10' rx='17' ry='23' fill='#000'/></g><g transform='translate(180 70) scale(1.4)' fill='#0c0c0c'><path d='M-48 100q2-46 26-54q-18-62 22-70q40 8 22 70q24 8 26 54z'/><ellipse cy='10' rx='17' ry='23' fill='#000'/><path d='M-13 6l10 4-9 3zM13 6l-10 4 9 3z' fill='#ff3347'/></g><path d='M0 196h360' stroke='#e3192d' stroke-width='3'/></svg></header><p id="msg" role="alert"></p><div id="voice"></div><div id="app"></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(s,k)=>{try{return window[s].getItem(k)}catch(e){return null}};
+const put=(s,k,v)=>{try{window[s].setItem(k,v)}catch(e){}};
+const pid=get('sessionStorage','pid')||Math.random().toString(36).slice(2);
+put('sessionStorage','pid',pid);
+const PRE='imposteur-amis-';
+let peer,hostConn,G,V,code,isHost=false,shown=false;
+let last='';
+const say=t=>$('msg').textContent=t||'';
+
+const BANK=[["Animaux","Chat","Tigre"],["Animaux","Chien","Loup"],["Animaux","Dauphin","Requin"],["Animaux","Abeille","Guêpe"],["Animaux","Cheval","Âne"],["Animaux","Aigle","Faucon"],["Nourriture","Pizza","Quiche"],["Nourriture","Crêpe","Gaufre"],["Nourriture","Café","Thé"],["Nourriture","Pomme","Poire"],["Nourriture","Citron","Orange"],["Nourriture","Miel","Confiture"],["Lieux","Plage","Piscine"],["Lieux","Hôpital","Pharmacie"],["Lieux","Cinéma","Théâtre"],["Lieux","Désert","Forêt"],["Lieux","Aéroport","Gare"],["Lieux","Château","Palais"],["Objets","Stylo","Crayon"],["Objets","Chaise","Fauteuil"],["Objets","Montre","Réveil"],["Objets","Lampe","Bougie"],["Objets","Fourchette","Cuillère"],["Objets","Miroir","Fenêtre"],["Transports","Voiture","Taxi"],["Transports","Avion","Hélicoptère"],["Transports","Vélo","Moto"],["Transports","Bateau","Sous-marin"],["Métiers","Médecin","Infirmier"],["Métiers","Policier","Pompier"],["Métiers","Boulanger","Cuisinier"],["Métiers","Pilote","Astronaute"],["Animaux","Lion","Panthère"],["Animaux","Éléphant","Rhinocéros"],["Animaux","Girafe","Zèbre"],["Animaux","Panda","Koala"],["Animaux","Renard","Écureuil"],["Nourriture","Hamburger","Hot-dog"],["Nourriture","Pâtes","Riz"],["Nourriture","Fromage","Yaourt"],["Nourriture","Fraise","Framboise"],["Nourriture","Pastèque","Melon"],["Lieux","Musée","Bibliothèque"],["Lieux","Montagne","Colline"],["Lieux","Stade","Gymnase"],["Lieux","École","Université"],["Lieux","Restaurant","Cafétéria"],["Objets","Téléphone","Tablette"],["Objets","Ordinateur","Console"],["Objets","Sac à dos","Valise"],["Objets","Parapluie","Imperméable"],["Objets","Oreiller","Couverture"],["Transports","Métro","Tramway"],["Transports","Bus","Autocar"],["Transports","Trottinette","Skateboard"],["Transports","Train","TGV"],["Transports","Camion","Tracteur"],["Métiers","Professeur","Éducateur"],["Métiers","Dentiste","Vétérinaire"],["Métiers","Architecte","Ingénieur"],["Métiers","Jardinier","Fleuriste"],["Métiers","Photographe","Journaliste"],["Sports","Football","Rugby"],["Sports","Tennis","Badminton"],["Sports","Natation","Plongée"],["Sports","Basketball","Handball"],["Sports","Ski","Snowboard"],["Nature","Volcan","Geyser"],["Nature","Rivière","Fleuve"],["Nature","Cascade","Rapide"],["Nature","Rose","Tulipe"],["Nature","Chêne","Sapin"],["Musique","Guitare","Ukulélé"],["Musique","Piano","Synthétiseur"],["Musique","Violon","Violoncelle"]];
+
+const EMO={"Chat":"🐱","Tigre":"🐯","Chien":"🐶","Loup":"🐺","Dauphin":"🐬","Requin":"🦈","Abeille":"🐝","Guêpe":"🐝","Cheval":"🐴","Âne":"🫏","Aigle":"🦅","Faucon":"🦅","Pizza":"🍕","Quiche":"🥧","Crêpe":"🥞","Gaufre":"🧇","Café":"☕","Thé":"🍵","Pomme":"🍎","Poire":"🍐","Citron":"🍋","Orange":"🍊","Miel":"🍯","Confiture":"🫙","Plage":"🏖️","Piscine":"🏊","Hôpital":"🏥","Pharmacie":"💊","Cinéma":"🎬","Théâtre":"🎭","Désert":"🏜️","Forêt":"🌲","Aéroport":"🛫","Gare":"🚉","Château":"🏰","Palais":"🏛️","Stylo":"🖊️","Crayon":"✏️","Chaise":"🪑","Fauteuil":"🛋️","Montre":"⌚","Réveil":"⏰","Lampe":"💡","Bougie":"🕯️","Fourchette":"🍴","Cuillère":"🥄","Miroir":"🪞","Fenêtre":"🪟","Voiture":"🚗","Taxi":"🚕","Avion":"✈️","Hélicoptère":"🚁","Vélo":"🚲","Moto":"🏍️","Bateau":"⛵","Sous-marin":"🤿","Médecin":"🧑‍⚕️","Infirmier":"💉","Policier":"👮","Pompier":"🧑‍🚒","Boulanger":"🥖","Cuisinier":"🧑‍🍳","Pilote":"🧑‍✈️","Astronaute":"🧑‍🚀"};
+
+/* ---------- Hôte : détient la partie ---------- */
+const online=()=>G.players.filter(p=>p.on);
+const byId=id=>G.players.find(p=>p.id===id);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+function join(id,name,conn){
+  const pe=conn?conn.peer:peer.id;
+  name=String(name).trim().slice(0,16);
+  let p=byId(id)||G.players.find(x=>!x.on&&norm(x.name)===norm(name));
+  if(p){
+    if(G.imp===p.id)G.imp=id;
+    if(G.votes[p.id]){G.votes[id]=G.votes[p.id];if(id!==p.id)delete G.votes[p.id]}
+    G.order=G.order.map(x=>x===p.id?id:x);
+    Object.assign(p,{id,conn,pe,on:true,seen:Date.now()});
+  }else{
+    const err=!name?'Choisis un pseudo.':G.phase!=='lobby'&&G.phase!=='end'?'Une partie est en cours, réessaie à la prochaine manche.':online().length>=8?'Le salon est complet (8 joueurs).':G.players.some(x=>x.on&&norm(x.name)===norm(name))?'Ce pseudo est déjà pris.':'';
+    if(err){conn&&conn.send({err});return false}
+    G.players.push({id,name,conn,pe,on:true,score:0,seen:Date.now()});
+  }
+  return true;
+}
+
+function act(id,m){
+  const p=byId(id);if(!p||!p.on)return;
+  const host=id===pid, t=String(m.t||'').trim().slice(0,40);
+  if(m.a==='start'&&host&&G.phase==='lobby')start();
+  if(m.a==='done'&&G.phase==='questions'&&G.questions[G.qIndex]?.from===id){
+    G.qIndex++;
+    if(G.qIndex>=G.questions.length){G.phase='debate';G.deadline=Date.now()+120000;}
+  }
+  if(m.a==='vote'&&G.phase==='vote'&&m.v!==id&&byId(m.v)&&!G.votes[id])G.votes[id]=m.v;
+  if((m.a==='found'||m.a==='missed')&&G.phase==='guess'&&id!==G.imp)finish(m.a==='found');
+  if(m.a==='next'&&host&&G.phase==='end')start();
+  if(m.a==='leave'){
+    if(host){G.players.filter(x=>x.id!==pid).forEach(x=>{try{x.conn?.send({roomClosed:true})}catch(e){};x.on=false});G.phase='closed';}
+    else{p.on=false;p.seen=0;}
+  }
+  sync();
+}
+
+function start(){
+  G.players=online();
+  if(G.players.length<3)return;
+  const ids=G.players.map(p=>p.id);
+  const pick=a=>a[Math.random()*a.length|0];
+  if(!G.pool.length)G.pool=BANK.slice();
+  const [cat,x,y]=G.pool.splice(Math.random()*G.pool.length|0,1)[0];
+  const flip=Math.random()<.5;
+  G.imp=pick(ids);G.word=flip?y:x;G.other=flip?x:y;G.cat=cat;
+  G.order=ids.slice().sort(()=>Math.random()-.5);
+  G.questions=[];
+  for(const from of G.order)for(const to of G.order)if(from!==to)G.questions.push({from,to});
+  Object.assign(G,{sus:{},acc:null,phase:'questions',qIndex:0,deadline:0,clues:[],votes:{},result:'',round:G.round+1,seriesRound:((G.round)%20)+1,autoNext:false});
+}
+
+const turnId=()=>G.order[G.turn%G.order.length];
+
+function advance(){
+  if(G.phase==='debate'&&Date.now()>=G.deadline){G.phase='vote';G.deadline=Date.now()+15000;}
+  if(G.phase==='vote'&&(online().every(p=>G.votes[p.id])||Date.now()>=G.deadline))tally();
+}
+
+function queueNext(){
+  if(G.autoNext)return;G.autoNext=true;
+  setTimeout(()=>{if(isHost&&G&&G.phase==='end'&&online().length>=3){start();sync();}},7000);
+}
+function tally(){
+  if(G.phase!=='vote')return;
+  const n={};Object.values(G.votes).forEach(v=>n[v]=(n[v]||0)+1);
+  const top=Math.max(0,...Object.values(n));
+  const first=Object.keys(n).filter(k=>n[k]===top);
+  G.acc=first.length===1?first[0]:'';
+  if(first.length===1&&first[0]===G.imp)G.phase='guess';
+  else{byId(G.imp).score+=2;G.phase='end';G.result='L’imposteur s’en sort et gagne 2 points.';queueNext();}
+}
+
+function finish(ok){
+  if(G.phase!=='guess')return;
+  if(ok){byId(G.imp).score+=1;G.result='Démasqué, mais il a deviné le mot : 1 point pour l’imposteur.'}
+  else{G.players.forEach(p=>{if(p.id!==G.imp)p.score++});G.result='Imposteur démasqué : 1 point pour chacun des autres.'}
+  G.phase='end';queueNext();
+}
+
+function view(id){
+  const end=G.phase==='end', playing=G.order.includes(id), q=G.questions?.[G.qIndex];
+  return{code,you:id,phase:G.phase,round:G.round,seriesRound:((G.round-1)%20)+1,host:id===pid,
+    players:G.players.map(p=>({id:p.id,name:p.name,pe:p.pe,score:p.score,on:p.on,voted:!!G.votes[p.id],sus:Object.values(G.sus||{}).filter(x=>x===p.id).length,mine:(G.sus||{})[id]===p.id})),
+    cat:G.cat,word:end||(playing&&id!==G.imp)?G.word:null,imp:end?G.imp:null,amImp:playing&&id===G.imp,
+    question:q?{from:q.from,to:q.to,index:G.qIndex+1,total:G.questions.length}:null,
+    remaining:G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):0,
+    result:G.result,acc:G.phase==='guess'||G.phase==='end'?G.acc:null,caught:G.phase==='guess'||G.phase==='end'?G.acc===G.imp:false};
+}
+
+function sync(){
+  advance();
+  G.players.forEach(p=>{if(p.on&&p.conn&&p.conn.open)p.conn.send({v:view(p.id)})});
+  V=view(pid);draw();
+}
+
+const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+let readyHost,readyCode,readyGuest;
+const dead=p=>!p||p.destroyed||p.disconnected;
+function warm(){
+  if(!window.Peer)return;
+  if(dead(readyHost)){readyCode=newCode();readyHost=new Peer(PRE+readyCode);readyHost.on('error',()=>{})}
+  if(dead(readyGuest)){readyGuest=new Peer();readyGuest.on('error',()=>{})}
+}
+const whenOpen=(p,f)=>p.open?f():p.once('open',f);
+
+function create(name){
+  warm();code=readyCode;peer=readyHost;readyHost=null;
+  listen();
+  whenOpen(peer,()=>{
+    isHost=true;say('');
+    G={phase:'lobby',players:[],pool:BANK.slice(),order:[],questions:[],qIndex:0,votes:{},round:0,imp:null};
+    join(pid,name);sync();
+    setInterval(()=>{let ch=false;G.players.forEach(p=>{if(p.id!==pid&&p.on&&Date.now()-p.seen>40000){p.on=false;ch=true}});if(ch||['debate','vote'].includes(G.phase))sync()},1000);
+  });
+  peer.on('connection',c=>{
+    let id=null;
+    c.on('data',m=>{
+      if(m.a==='join'){if(join(m.pid,m.name,c)){id=m.pid;sync()}return}
+      const p=byId(id);if(!p||p.conn!==c)return;
+      p.seen=Date.now();
+      if(m.a==='ping'){if(!p.on){p.on=true;sync()}return}
+      act(id,m);
+    });
+    c.on('close',()=>{const p=byId(id);if(p&&p.conn===c){p.on=false;sync()}});
+  });
+  peer.on('error',e=>say(e.type==='unavailable-id'?'Code déjà utilisé, réessaie.':'Problème de connexion ('+e.type+').'));
+  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+}
+
+/* ---------- Invités ---------- */
+function enter(name,c){
+  code=c;
+  warm();peer=readyGuest;readyGuest=null;
+  listen();
+  whenOpen(peer,()=>{
+    hostConn=peer.connect(PRE+code,{reliable:true});
+    hostConn.on('open',()=>{hostConn.send({a:'join',pid,name});setInterval(()=>hostConn.open&&hostConn.send({a:'ping'}),5000)});
+    hostConn.on('data',m=>{
+      if(m.roomClosed){say('Le salon a été fermé par l’hôte.');leaveLocal();return}
+      if(m.err){say(m.err);peer.destroy();V=null;draw();return}
+      say('');V=m.v;draw();
+    });
+    hostConn.on('close',()=>say('Connexion perdue. Recharge la page et rejoins avec le même pseudo.'));
+  });
+  peer.on('error',e=>{say(e.type==='peer-unavailable'?'Aucun salon avec ce code.':'Problème de connexion ('+e.type+').');peer.destroy()});
+}
+
+const send=m=>isHost?act(pid,m):hostConn.send(m);
+
+/* ---------- Affichage ---------- */
+let mic=null,calls={};
+function voice(){
+  if(!V){$('voice').innerHTML='';return}
+  const on=mic&&mic.getAudioTracks()[0].enabled;
+  $('voice').innerHTML=`<button id="micb" class="${on?'':'alt'}">${!mic?'Activer mon micro':on?'Micro ouvert (toucher pour couper)':'Micro coupé (toucher pour parler)'}</button>`;
+  $('voice').insertAdjacentHTML('beforeend','<button id="vols" class="alt">🔊 Volume de chaque joueur</button>');
+  $('vols').onclick=e=>{e.stopPropagation();$('set').hidden=false;settings()};
+  $('micb').onclick=async()=>{
+    document.querySelectorAll('audio').forEach(a=>a.play().catch(()=>{}));
+    if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled}
+    else try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});say('')}
+    catch(e){say('Micro refusé ou indisponible. Autorise le micro dans ton navigateur.')}
+    voice();
+  };
+  if(mic)V.players.forEach(p=>{
+    if(!p.on||p.pe===peer.id||calls[p.pe])return;
+    const c=calls[p.pe]=peer.call(p.pe,mic), drop=()=>{if(calls[p.pe]===c)delete calls[p.pe]};
+    c.on('close',drop);c.on('error',drop);
+    c.peerConnection.addEventListener('connectionstatechange',()=>{if(c.peerConnection.connectionState==='failed'){c.close();drop()}});
+  });
+}
+function listen(){
+  calls={};
+  peer.on('call',c=>{
+    c.answer();
+    c.on('stream',st=>{
+      let a=$('a-'+c.peer);
+      if(!a){a=document.createElement('audio');a.id='a-'+c.peer;a.autoplay=true;document.body.appendChild(a)}
+      a.srcObject=st;mix();a.play().catch(()=>say('Touche le bouton micro pour entendre les autres.'));
+    });
+  });
+}
+
+let flipAt=0,darkUntil=0,before='';
+let timers=[];
+function reveal(){
+  const box=$('rev'),who=V.players.find(p=>p.id===V.acc),ok=V.caught,tie=!who,v=S.sons;
+  const stop=()=>{timers.forEach(clearTimeout);timers=[];box.hidden=true};
+  stop();box.hidden=false;box.onclick=null;
+  box.innerHTML='<p>Les votes sont tombés…</p>';
+  const later=(ms,f)=>timers.push(setTimeout(f,ms));
+  [0,.9,1.7,2.4,3,3.5].forEach(t=>{note(55,.18,v*.5,t);note(50,.2,v*.35,t+.18)});
+  later(1800,()=>box.innerHTML=`<div class="carte dos flip"></div><p class="big">${tie?'?':esc(who.name)}</p>`);
+  later(4200,()=>{
+    box.innerHTML=`<div class="carte flip ${ok?'traitre':''}"><strong>${tie?'ÉGALITÉ':ok?'IMPOSTEUR':'INNOCENT'}</strong></div><p class="big">${tie?'':esc(who.name)}</p><button>Continuer</button>`;
+    clap(ac.currentTime,v*.6);
+    (ok?[110,82,55]:[220,207,196]).forEach((f,i)=>note(f,1.6,v*.25,i*.25,'sawtooth'));
+    box.onclick=e=>{if(e.target.closest('button'))stop()};
+    later(5000,stop);
+  });
+}
+function moves(){
+  const now=V?[V.phase,V.question?.index||0,V.remaining,V.players.filter(p=>p.on).length,V.players.filter(p=>p.voted).length].join():'';
+  if(ac&&V&&before&&now!==before){
+    const a=before.split(','),b=now.split(','),v=S.sons*.14;
+    if(a[0]==='vote'&&V.acc!=null)reveal();
+    else if(a[0]!==b[0]){note(392,.25,v);note(523,.3,v,.12);note(784,.5,v,.24)}
+    else if(a[1]!==b[1])note(440,.2,v);
+    else if(a[3]!==b[3])note(+b[3]>+a[3]?600:250,.25,v);
+    else if(a[4]!==b[4])note(180,.2,v);
+    else{note(98,.35,v*2,0,'sawtooth');note(92,.45,v*2,.15,'sawtooth')}
+  }
+  before=now;
+}
+
+let lastTimerSoundKey='';
+function timerTick(){
+  if(!V||!['debate','vote'].includes(V.phase)||!Number.isFinite(V.remaining)) {lastTimerSoundKey='';return}
+  const key=V.phase+':'+V.remaining;
+  if(key===lastTimerSoundKey)return;
+  lastTimerSoundKey=key;
+  if(!ac||S.minuteur<=0||V.remaining<=0)return;
+  // Tic discret chaque seconde, plus marqué dans les cinq dernières secondes.
+  const urgent=V.remaining<=5, volume=S.minuteur*(urgent?.16:.065);
+  note(urgent?880:620,urgent?.16:.10,volume,0,urgent?'square':'sine');
+  if(urgent)note(440,.13,volume*.55,.08,'triangle');
+}
+function draw(){
+  moves();
+  document.body.classList.toggle('jeu',!!V);
+  voice();
+  const keep={};document.querySelectorAll('#app input').forEach(i=>keep[i.id]=i.value);
+  const focus=document.activeElement&&document.activeElement.id;
+  let h='';
+  if(V&&V.phase==='lobby')shown=false;
+  if(!V){
+    h=`<input id="name" maxlength="16" placeholder="Ton pseudo" value="${esc(get('localStorage','name')||'')}">
+    <div class="duo"><section class="rej"><b>Rejoindre un salon</b><input id="code" maxlength="5" placeholder="CODE" value="${esc(new URLSearchParams(location.search).get('salon')||'')}">
+    <button data-a="enter">Rejoindre</button></section><button data-a="create">Créer un salon</button></div>
+    <button class="aide" data-a="help">?</button>`;
+  }else{
+    const av=(p,i)=>`<span class="av c${i%4}">${esc(p.name[0].toUpperCase())}</span>`;
+    const nameOf=id=>esc((V.players.find(p=>p.id===id)||{}).name||'?');
+    const skip=t=>V.host?`<button class="alt" data-a="skip">${t}</button>`:'';
+    h=`<p>Salon <b class="big">${esc(V.code)}</b></p><p class="steps">${[['lobby','Salon'],['questions','Questions'],['debate','Débat'],['vote','Vote'],['end','Résultat']].map(([k,l])=>`<span class="${k===(V.phase==='guess'?'vote':V.phase)?'on':''}">${l}</span>`).join('')}</p><p>Manche ${V.seriesRound}/20 · Série renouvelée automatiquement</p><div class="duo"><button class="alt" data-a="back">← Retour à l’accueil</button><button class="alt" data-a="quit">Quitter le salon</button></div>`;
+    if(V.phase==='lobby'){
+      const n=V.players.filter(p=>p.on).length;
+      h+=`<button class="alt" data-a="copy">Copier l’invitation</button><section><p>Le jeu choisit les mots tout seul. Invitez vos amis !</p></section>`;
+      h+=V.host?`<button data-a="start" ${n<3?'disabled':''}>Lancer la manche (${n}/8 joueurs, 3 minimum)</button>`:`<p>L’hôte lancera la manche.</p>`;
+    }else{
+      const suits='<i>♠</i><i class="r">♥</i><i class="r">♦</i><i>♣</i>', fl=Date.now()-flipAt<600?'flip':'';
+      if(V.phase==='end')h+=`<div class="carte">${suits}<p>Le mot était</p><strong>${esc(V.word)}</strong><span class="emo">${EMO[V.word]||''}</span><p>L’imposteur : <b>${nameOf(V.imp)}</b></p></div><p>${esc(V.result)}</p>`;
+      else h+=`<button data-a="peek" class="carte ${!shown?'dos':V.amImp?'traitre':''} ${fl}">${suits}${!shown?'<strong>Touche pour retourner ta carte</strong>'
+        :V.amImp?`<strong>Tu es l’imposteur</strong><span>Bluffe ! Catégorie : ${esc(V.cat)}</span>`:`<span>${esc(V.cat)}</span><strong>${esc(V.word)}</strong><span class="emo">${EMO[V.word]||''}</span><span>Touche pour cacher</span>`}</button>`;
+    }
+    if(V.phase==='questions'){
+      const q=V.question;
+      if(q){
+        h+=`<section><p class="big">Questions entre joueurs</p><p><b>${nameOf(q.from)}</b> pose une question à <b>${nameOf(q.to)}</b>.</p><p>Question ${q.index} / ${q.total}</p></section>`;
+        h+=q.from===V.you?'<p>Pose ta question à voix haute, puis confirme quand tu as terminé.</p><button data-a="done">J’ai fini</button>':`<p>En attente : ${nameOf(q.from)} pose une question à ${nameOf(q.to)}.</p>`;
+      }
+    }
+    if(V.phase==='debate')h+=`<section><p class="big">Débat : ${Math.floor(V.remaining/60)}:${String(V.remaining%60).padStart(2,'0')}</p><p>Vous avez 2 minutes pour discuter. Quand le temps est écoulé, le vote commence automatiquement.</p></section>`;
+    if(V.phase==='vote'){
+      const me=V.players.find(p=>p.id===V.you);
+      h+=`<p class="big">Vote : ${V.remaining} secondes</p>`;
+      h+=me.voted?'<p>Ton vote est enregistré. Attends les autres joueurs.</p>':'<p>Qui est l’imposteur ? Chaque joueur vote individuellement.</p>'+`<div class="grid">${V.players.map((p,i)=>p.on&&p.id!==V.you?`<button data-a="vote" data-v="${esc(p.id)}">${av(p,i)}${esc(p.name)}</button>`:'').join('')}</div>`;
+    }
+    if(V.phase==='guess'){
+      h+=V.amImp?'<p class="big">Démasqué !</p><p>Dis à voix haute le mot que tu penses être le bon.</p>'
+        :'<p>Imposteur trouvé ! Écoutez sa réponse. A-t-il trouvé le mot ?</p><button data-a="found">Oui, il a trouvé</button><button class="alt" data-a="missed">Non, raté</button>';
+    }
+    if(V.phase==='end')h+='<p>La prochaine manche démarre automatiquement dans quelques secondes. Vous pouvez quitter le salon à tout moment.</p>'; 
+    const marking=false;
+    h+=`<div class="grid">${V.players.map((p,i)=>{
+      const tag=marking&&p.id!==V.you&&p.on?'button':'div', n=V.phase==='clues'||V.phase==='vote'?p.sus:0;
+      const chef=p.score>0&&p.score===Math.max(...V.players.map(x=>x.score));
+      return `<${tag} class="${chef?'chef':''} ${p.on?'':'off'} ${n?'sus':''} ${p.mine&&marking?'mien':''}" ${tag==='button'?`data-a="sus" data-v="${esc(p.id)}"`:''}>${av(p,i)}<span>${esc(p.name)}</span><br><b>${p.score} pt</b>${n?`<br><b>👁 ${n}</b>`:''}</${tag}>`;
+    }).join('')}</div>`;
+  }
+  if(h===last)return;
+  last=h;$('app').innerHTML=h;
+  document.querySelectorAll('#app input').forEach(i=>{if(keep[i.id]!==undefined)i.value=keep[i.id]});
+  if(focus&&$(focus))$(focus).focus();
+}
+
+function leaveLocal(){
+  try{if(isHost&&G?.players){G.players.filter(p=>p.id!==pid).forEach(p=>{try{p.conn?.send({roomClosed:true})}catch(e){}})}}catch(e){}
+  try{hostConn?.send({a:'leave'});hostConn?.close()}catch(e){}
+  try{peer?.destroy()}catch(e){}
+  peer=null;hostConn=null;G=null;V=null;isHost=false;shown=false;last='';$('voice').innerHTML='';say('');draw();
+}
+
+$('app').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a, val=id=>$(id).value.trim();
+  if(a==='back'||a==='quit'){leaveLocal();return}
+  if(a==='create'||a==='enter'){ 
+    const name=val('name');
+    if(!name)return say('Choisis un pseudo.');
+    if(a==='enter'&&val('code').length!==5)return say('Le code contient 5 caractères.');
+    if(!window.Peer)return say('Le module de connexion n’a pas chargé. Vérifie ta connexion.');
+    put('localStorage','name',name);say('Connexion…');
+    if(peer)peer.destroy();
+    a==='create'?create(name):enter(name,val('code').toUpperCase());
+  }else if(a==='help'){
+    $('set').hidden=false;
+    $('set').innerHTML='<section><b>Comment jouer</b><p>Tout le monde reçoit le même mot, sauf l’imposteur, qui n’en a pas. Chacun dit un indice à voix haute, puis on vote pour le démasquer.</p><button id="close">J’ai compris</button></section>';
+  }else if(a==='peek'){
+    shown=!shown;flipAt=Date.now();clap(ac.currentTime,S.sons*.4);
+    darkUntil=shown&&V.amImp?Date.now()+8000:0;
+    if(darkUntil){step=0;
+      [110,104,82,55].forEach((f,i)=>note(f,1.4,S.sons*.22,i*.28,'sawtooth'));
+    }else if(shown){
+      [523,659,784,1047,1319,1568,2093].forEach((f,i)=>note(f,1.8,S.sons*.11,i*.09));
+      [262,330,392].forEach(f=>note(f,2.5,S.sons*.08,.1));
+    }
+    draw();
+  }
+  else if(a==='copy'){
+    const t=location.protocol.startsWith('http')?location.origin+location.pathname+'?salon='+code:'Code du salon : '+code;
+    navigator.clipboard.writeText(t).then(()=>say('Invitation copiée.'),()=>say(t));
+  }else{
+    if(a==='start'||a==='next')shown=false;
+    send({a,v:b.dataset.v});
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id){
+    const s=e.target.closest('section'),b=s?s.querySelector('button'):e.target.nextElementSibling;
+    b&&b.click();
+  }
+});
+/* ---------- Sons et réglages ---------- */
+let ac,step=0,last2=0;
+const PISTES={
+  satie:{nom:'Satie · Gymnopédie n° 1',ms:520,type:'sine',midi:1,n:[43,0,0,38,0,0,43,0,0,38,78,81,79,78,73,71,73,74,69,0,0,66,0,0,0,0,0]},
+  elise:{nom:'Beethoven · Lettre à Élise',ms:240,type:'sine',midi:1,n:[76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,68,71,72,0,64,76,75,76,75,76,71,74,72,69,0,60,64,69,71,0,64,72,71,69,0,0,0]},
+  canon:{nom:'Pachelbel · Canon',ms:400,type:'sine',midi:1,n:[50,78,57,76,59,74,54,73,55,71,50,69,55,71,57,73,50,74,57,73,59,71,54,69,55,67,50,66,55,67,57,64]},
+  bach:{nom:'Bach · Prélude en do',ms:200,type:'sine',midi:1,n:[60,64,67,72,76,67,72,76,60,64,67,72,76,67,72,76,60,62,69,74,77,69,74,77,60,62,69,74,77,69,74,77,59,62,67,74,77,67,74,77,59,62,67,74,77,67,74,77,60,64,67,72,76,67,72,76,60,64,67,72,76,67,72,76,60,64,69,76,81,69,76,81,60,64,69,76,81,69,76,81,60,62,66,69,74,66,69,74,60,62,66,69,74,66,69,74,59,62,67,74,79,67,74,79,59,62,67,74,79,67,74,79,59,60,64,67,72,64,67,72,59,60,64,67,72,64,67,72]},
+  brahms:{nom:'Brahms · Berceuse',ms:440,type:'sine',midi:1,n:[64,64,67,0,0,64,64,67,0,0,64,67,72,71,0,69,69,67,0,62,64,65,62,0,62,64,65,0,0,62,65,71,69,67,71,72,0,0]},
+  joie:{nom:'Beethoven · Hymne à la joie',ms:440,type:'sine',midi:1,n:[64,64,65,67,67,65,64,62,60,60,62,64,64,0,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,0,60,60]},
+  bar:{nom:'Bar de jazz'},
+  casino:{nom:'Casino'},
+  calme:{nom:'Calme',ms:520,type:'sine',n:[262,330,392,494,440,392,330,0,220,262,330,392,349,330,262,0]},
+  vive:{nom:'Excitante (funk brésilien)'},
+  sombre:{nom:'Imposteur (sombre)',ms:360,type:'sawtooth',n:[98,0,104,0,98,0,147,139,98,0,104,0,92,0,0,0]}
+};
+const S={piste:'joie',voix:1,musique:.5,sons:.7,minuteur:.65}, vol={}, mute={};
+function mix(){
+  document.querySelectorAll('audio').forEach(a=>{const k=a.id.slice(2);a.volume=S.voix*(vol[k]??1);a.muted=!!mute[k]});
+}
+function note(f,d,v,delay=0,type='sine'){
+  if(v<=0)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+/* rythme funk : grosse caisse, claps, toms et basse, 130 battements par minute */
+let next=0;
+function drum(t,f1,f2,d,v){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+function clap(t,v){
+  const b=ac.createBuffer(1,ac.sampleRate*.09,ac.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  n.buffer=b;f.type='bandpass';f.frequency.value=1700;g.gain.value=v;
+  n.connect(f).connect(g).connect(ac.destination);n.start(t);
+}
+function jazz(casino){
+  const v=S.musique*(V?.35:1);if(v<=0)return;
+  if(next<ac.currentTime)next=ac.currentTime+.05;
+  while(next<ac.currentTime+.2){
+    const i=step++%32,d=next-ac.currentTime,q=i>>3;
+    if(i%2===0)note([[98,123,147,165],[110,131,165,156],[73,92,110,123],[98,117,123,92]][q][(i%8)/2],.4,v*.22,d,'triangle');
+    if(i%8===3)[[349,440,494],[330,392,523],[370,440,523],[349,440,494]][q].forEach(f=>note(f,.5,v*.04,d));
+    if(i%4!==1)clap(next,v*(i%4===2?.12:.05));
+    if(casino){if([0,3,6,11,14,19,22,27].includes(i))note([1047,1319,1568,1760][(i+q)%4],.35,v*.06,d);if(i%16===15){note(2637,.08,v*.08,d);note(3136,.08,v*.08,d+.05)}}
+    next+=(i%2?.13:.23)*(casino?.8:1);
+  }
+}
+function funk(){
+  const v=S.musique*(V?.35:1);if(v<=0)return;
+  if(next<ac.currentTime)next=ac.currentTime+.05;
+  while(next<ac.currentTime+.2){
+    const i=step++%32,k=i%16;
+    if([0,3,6,10,12].includes(k))drum(next,160,45,.22,v*.45);
+    if([4,11,14].includes(k))clap(next,v*.5);
+    if([2,7,8,15].includes(k))drum(next,330,180,.08,v*.16);
+    if(k%2===0)clap(next,v*.08);
+    if([0,6,10].includes(k))drum(next,i<16?65:78,i<16?55:65,.3,v*.3);
+    if([19,22,27,30].includes(i))note(i<27?622:587,.12,v*.07,next-ac.currentTime,'square');
+    next+=.115;
+  }
+}
+
+document.addEventListener('click',e=>{
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    setInterval(()=>{
+      if(document.hidden)return;
+      const dark=Date.now()<darkUntil;
+      if(!dark&&S.piste==='vive')return funk();
+      if(!dark&&(S.piste==='bar'||S.piste==='casino'))return jazz(S.piste==='casino');
+      const t=PISTES[dark?'sombre':S.piste];if(Date.now()-last2<t.ms||document.hidden)return;last2=Date.now();
+      const f=t.n[step++%t.n.length];
+      if(f)note(t.midi?440*2**((f-69)/12):f,t.ms*1.6/1000,S.musique*(t.type==='sine'?.09:.035)*(V&&!dark?.4:1.4),0,t.type);
+    },40);
+  }
+  ac.resume();
+  if(!e.target.closest('button'))return;
+  note(660,.18,S.sons*.15);note(990,.3,S.sons*.12,.07);
+},true);
+
+const slider=(label,key,v)=>`<p>${label}<input type="range" min="0" max="100" value="${Math.round(v*100)}" data-k="${esc(key)}"></p>`;
+function settings(){
+  const others=V?V.players.filter(p=>p.on&&p.id!==V.you):[];
+  $('set').innerHTML=`<section><b>Réglages</b><p>Langue<select id="lang">${[['fr','Français'],['en','English'],['es','Español'],['ar','العربية']].map(([k,n])=>`<option value="${k}" ${k===lang?'selected':''}>${n}</option>`).join('')}</select></p><p>Musique<select id="piste">${Object.entries(PISTES).map(([k,t])=>`<option value="${k}" ${k===S.piste?'selected':''}>${t.nom}</option>`).join('')}</select></p>${slider('Voix des joueurs','voix',S.voix)}${slider('Volume de la musique','musique',S.musique)}${slider('Bruit des boutons','sons',S.sons)}${slider('Volume du minuteur','minuteur',S.minuteur)}
+  ${others.map(p=>`<div>${slider(esc(p.name),'p:'+p.pe,vol[p.pe]??1)}<button class="alt" data-m="${esc(p.pe)}">${mute[p.pe]?'Réactiver le son de ':'Couper le son de '}${esc(p.name)}</button></div>`).join('')}
+  ${others.length?'':'<p>Le volume de chaque joueur apparaît ici quand tes amis ont rejoint le salon.</p>'}<button id="close">Fermer</button></section>`;
+}
+$('gear').onclick=()=>{$('set').hidden=!$('set').hidden;if(!$('set').hidden)settings()};
+$('set').addEventListener('input',e=>{
+  if(e.target.id==='lang'){setLang(e.target.value);return}
+  if(e.target.id==='piste'){S.piste=e.target.value;step=0;return}
+  const k=e.target.dataset.k,v=e.target.value/100;if(!k)return;
+  if(k.startsWith('p:'))vol[k.slice(2)]=v;else S[k]=v;
+  mix();
+});
+$('set').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='close'){$('set').hidden=true;return}
+  mute[b.dataset.m]=!mute[b.dataset.m];mix();settings();
+});
+warm();
+/* ---------- Langues ---------- */
+const D={"Qui est l’imposteur ?":["Who is the impostor?","¿Quién es el impostor?","من هو الدخيل؟"],"Ton pseudo":["Your nickname","Tu apodo","اسمك"],"Rejoindre un salon":["Join a room","Unirse a una sala","ادخل غرفة"],"Rejoindre":["Join","Entrar","دخول"],"Créer un salon":["Create a room","Crear una sala","أنشئ غرفة"],"Salon":["Room","Sala","الغرفة"],"Indices":["Clues","Pistas","التلميحات"],"Vote enregistré, on attend les autres.":["Vote saved, waiting for others.","Voto guardado, esperando.","تم التصويت، ننتظر البقية."],"Vote":["Vote","Voto","التصويت"],"Résultat":["Result","Resultado","النتيجة"],"Copier l’invitation":["Copy invite","Copiar invitación","انسخ الدعوة"],"Le jeu choisit les mots tout seul. Invitez vos amis !":["The game picks the words. Invite your friends!","El juego elige las palabras. ¡Invita a tus amigos!","اللعبة تختار الكلمات. ادعُ أصدقاءك!"],"Lancer la manche":["Start round","Empezar ronda","ابدأ الجولة"],"joueurs, 3 minimum":["players, 3 minimum","jugadores, mínimo 3","لاعبين، 3 على الأقل"],"L’hôte lancera la manche.":["The host will start.","El anfitrión empezará.","المضيف سيبدأ الجولة."],"Le mot était":["The word was","La palabra era","الكلمة كانت"],"L’imposteur :":["Impostor:","Impostor:","الدخيل:"],"Touche pour retourner ta carte":["Tap to flip your card","Toca para girar tu carta","المس لتقلب ورقتك"],"Tu es l’imposteur":["You are the impostor","Eres el impostor","أنت الدخيل"],"Bluffe ! Catégorie :":["Bluff! Category:","¡Finge! Categoría:","تظاهر! الفئة:"],"Touche pour cacher":["Tap to hide","Toca para ocultar","المس للإخفاء"],"À toi de parler !":["Your turn to speak!","¡Te toca hablar!","دورك في الكلام!"],"Dis UN indice à voix haute, sans dire le mot.":["Say ONE clue aloud, without the word.","Di UNA pista en voz alta, sin decir la palabra.","قل تلميحا واحدا بصوتك دون ذكر الكلمة."],"J’ai fini":["Done","He terminado","انتهيت"],"Écoute :":["Listen:","Escucha:","استمع:"],"parle.":["is speaking.","está hablando.","يتكلم."],"Passer son tour":["Skip turn","Saltar turno","تخطَّ الدور"],"Clore le vote":["Close vote","Cerrar votación","أغلق التصويت"],"Touche le nom de la personne suspecte.":["Tap the suspect.","Toca al sospechoso.","المس اسم المشتبه به."],"Démasqué !":["Caught!","¡Descubierto!","انكشفت!"],"Dis à voix haute le mot que tu penses être le bon.":["Say aloud your guess for the word.","Di en voz alta cuál crees que es la palabra.","قل بصوتك الكلمة التي تتوقعها."],"Imposteur trouvé ! Écoutez sa réponse. A-t-il trouvé le mot ?":["Impostor found! Did they guess the word?","¡Impostor encontrado! ¿Adivinó la palabra?","وجدتم الدخيل! هل عرف الكلمة؟"],"Oui, il a trouvé":["Yes, correct","Sí, acertó","نعم، عرفها"],"Non, raté":["No, missed","No, falló","لا، أخطأ"],"Rejouer":["Play again","Jugar otra vez","العب مجددا"],"L’imposteur s’en sort et gagne 2 points.":["The impostor escapes: 2 points.","El impostor escapa: 2 puntos.","نجا الدخيل وربح نقطتين."],"Démasqué, mais il a deviné le mot : 1 point pour l’imposteur.":["Caught, but guessed the word: 1 point.","Descubierto, pero acertó: 1 punto.","انكشف لكنه عرف الكلمة: نقطة له."],"Imposteur démasqué : 1 point pour chacun des autres.":["Impostor caught: 1 point for everyone else.","Impostor descubierto: 1 punto para los demás.","انكشف الدخيل: نقطة لكل لاعب آخر."],"L’imposteur a quitté la partie. Aucun point.":["The impostor left. No points.","El impostor se fue. Sin puntos.","غادر الدخيل. لا نقاط."],"Activer mon micro":["Turn on my mic","Activar mi micro","شغّل الميكروفون"],"Micro ouvert (toucher pour couper)":["Mic on (tap to mute)","Micro abierto (toca para cerrar)","الميكروفون مفتوح (المس للكتم)"],"Micro coupé (toucher pour parler)":["Mic off (tap to talk)","Micro cerrado (toca para hablar)","الميكروفون مكتوم (المس للكلام)"],"Volume de chaque joueur":["Player volumes","Volumen de cada jugador","صوت كل لاعب"],"Réglages":["Settings","Ajustes","الإعدادات"],"Langue":["Language","Idioma","اللغة"],"Musique":["Music","Música","الموسيقى"],"Voix des joueurs":["Players’ voices","Voces","أصوات اللاعبين"],"Volume de la musique":["Music volume","Volumen de la música","صوت الموسيقى"],"Bruit des boutons":["Button sounds","Sonidos","أصوات الأزرار"],"Volume du minuteur":["Timer volume","Volumen del temporizador","صوت المؤقت"],"Calme":["Calm","Tranquila","هادئة"],"Excitante (funk brésilien)":["Exciting (Brazilian funk)","Animada (funk brasileño)","حماسية (فانك برازيلي)"],"Imposteur (sombre)":["Impostor (dark)","Impostor (oscura)","الدخيل (غامضة)"],"Bar de jazz":["Jazz bar","Bar de jazz","حانة جاز"],"Réactiver le son de":["Unmute","Activar a","أعد صوت"],"Couper le son de":["Mute","Silenciar a","اكتم"],"Le volume de chaque joueur apparaît ici quand tes amis ont rejoint le salon.":["Player volumes appear once friends join.","Los volúmenes aparecen cuando entren tus amigos.","يظهر صوت كل لاعب عند دخول أصدقائك."],"Fermer":["Close","Cerrar","إغلاق"],"Comment jouer":["How to play","Cómo jugar","طريقة اللعب"],"Tout le monde reçoit le même mot, sauf l’imposteur, qui n’en a pas. Chacun dit un indice à voix haute, puis on vote pour le démasquer.":["Everyone gets the same word except the impostor. Each says a clue, then you vote.","Todos reciben la misma palabra menos el impostor. Cada uno da una pista y se vota.","الكل يحصل على نفس الكلمة إلا الدخيل. كل لاعب يقول تلميحا ثم تصوتون."],"J’ai compris":["Got it","Entendido","فهمت"],"Choisis un pseudo.":["Choose a nickname.","Elige un apodo.","اختر اسما."],"Une partie est en cours, réessaie à la prochaine manche.":["A game is running, try next round.","Hay una partida, prueba la próxima ronda.","هناك جولة جارية، حاول لاحقا."],"Le salon est complet (8 joueurs).":["Room full (8 players).","Sala llena (8 jugadores).","الغرفة ممتلئة (8 لاعبين)."],"Ce pseudo est déjà pris.":["Nickname taken.","Apodo ocupado.","الاسم مستعمل."],"Le code contient 5 caractères.":["The code has 5 characters.","El código tiene 5 caracteres.","الرمز من 5 خانات."],"Connexion…":["Connecting…","Conectando…","جار الاتصال…"],"Aucun salon avec ce code.":["No room with this code.","No hay sala con ese código.","لا توجد غرفة بهذا الرمز."],"Problème de connexion":["Connection problem","Problema de conexión","مشكلة في الاتصال"],"Connexion perdue. Recharge la page et rejoins avec le même pseudo.":["Connection lost. Reload and rejoin with the same name.","Conexión perdida. Recarga y entra con el mismo apodo.","انقطع الاتصال. أعد تحميل الصفحة وادخل بنفس الاسم."],"Invitation copiée.":["Invite copied.","Invitación copiada.","تم نسخ الدعوة."],"Micro refusé ou indisponible. Autorise le micro dans ton navigateur.":["Mic blocked. Allow it in your browser.","Micro bloqueado. Permítelo en el navegador.","الميكروفون مرفوض. اسمح به في المتصفح."],"Touche le bouton micro pour entendre les autres.":["Tap the mic button to hear others.","Toca el botón del micro para oír.","المس زر الميكروفون لتسمع البقية."],"Code déjà utilisé, réessaie.":["Code in use, try again.","Código en uso, reintenta.","الرمز مستعمل، أعد المحاولة."],"Animaux":["Animals","Animales","حيوانات"],"Nourriture":["Food","Comida","طعام"],"Lieux":["Places","Lugares","أماكن"],"Objets":["Objects","Objetos","أشياء"],"Transports":["Transport","Transportes","وسائل النقل"],"Métiers":["Jobs","Oficios","مهن"]},MOTS={"Chat":["Cat","Gato","قط"],"Tigre":["Tiger","Tigre","نمر"],"Chien":["Dog","Perro","كلب"],"Loup":["Wolf","Lobo","ذئب"],"Dauphin":["Dolphin","Delfín","دلفين"],"Requin":["Shark","Tiburón","قرش"],"Abeille":["Bee","Abeja","نحلة"],"Guêpe":["Wasp","Avispa","دبور"],"Cheval":["Horse","Caballo","حصان"],"Âne":["Donkey","Burro","حمار"],"Aigle":["Eagle","Águila","نسر"],"Faucon":["Falcon","Halcón","صقر"],"Pizza":["Pizza","Pizza","بيتزا"],"Quiche":["Quiche","Quiche","كيش"],"Crêpe":["Crepe","Crepa","كريب"],"Gaufre":["Waffle","Gofre","وافل"],"Café":["Coffee","Café","قهوة"],"Thé":["Tea","Té","شاي"],"Pomme":["Apple","Manzana","تفاح"],"Poire":["Pear","Pera","إجاص"],"Citron":["Lemon","Limón","ليمون"],"Orange":["Orange","Naranja","برتقال"],"Miel":["Honey","Miel","عسل"],"Confiture":["Jam","Mermelada","مربى"],"Plage":["Beach","Playa","شاطئ"],"Piscine":["Swimming pool","Piscina","مسبح"],"Hôpital":["Hospital","Hospital","مستشفى"],"Pharmacie":["Pharmacy","Farmacia","صيدلية"],"Cinéma":["Cinema","Cine","سينما"],"Théâtre":["Theatre","Teatro","مسرح"],"Désert":["Desert","Desierto","صحراء"],"Forêt":["Forest","Bosque","غابة"],"Aéroport":["Airport","Aeropuerto","مطار"],"Gare":["Train station","Estación","محطة قطار"],"Château":["Castle","Castillo","قلعة"],"Palais":["Palace","Palacio","قصر"],"Stylo":["Pen","Bolígrafo","قلم حبر"],"Crayon":["Pencil","Lápiz","قلم رصاص"],"Chaise":["Chair","Silla","كرسي"],"Fauteuil":["Armchair","Sillón","أريكة"],"Montre":["Watch","Reloj","ساعة يد"],"Réveil":["Alarm clock","Despertador","منبه"],"Lampe":["Lamp","Lámpara","مصباح"],"Bougie":["Candle","Vela","شمعة"],"Fourchette":["Fork","Tenedor","شوكة"],"Cuillère":["Spoon","Cuchara","ملعقة"],"Miroir":["Mirror","Espejo","مرآة"],"Fenêtre":["Window","Ventana","نافذة"],"Voiture":["Car","Coche","سيارة"],"Taxi":["Taxi","Taxi","تاكسي"],"Avion":["Plane","Avión","طائرة"],"Hélicoptère":["Helicopter","Helicóptero","مروحية"],"Vélo":["Bicycle","Bicicleta","دراجة"],"Moto":["Motorbike","Moto","دراجة نارية"],"Bateau":["Boat","Barco","قارب"],"Sous-marin":["Submarine","Submarino","غواصة"],"Médecin":["Doctor","Médico","طبيب"],"Infirmier":["Nurse","Enfermero","ممرض"],"Policier":["Police officer","Policía","شرطي"],"Pompier":["Firefighter","Bombero","رجل إطفاء"],"Boulanger":["Baker","Panadero","خباز"],"Cuisinier":["Cook","Cocinero","طباخ"],"Pilote":["Pilot","Piloto","طيار"],"Astronaute":["Astronaut","Astronauta","رائد فضاء"]};
+Object.assign(D,{'Les votes sont tombés…':['The votes are in…','Los votos están listos…','انتهى التصويت…'],'ÉGALITÉ':['TIE','EMPATE','تعادل'],'IMPOSTEUR':['IMPOSTOR','IMPOSTOR','الدخيل'],'INNOCENT':['INNOCENT','INOCENTE','بريء'],'Continuer':['Continue','Continuar','متابعة']});
+D['Touche un joueur : « Je te soupçonne »']=['Tap a player: “I suspect you”','Toca a un jugador: «Sospecho de ti»','المس لاعبا: «أنا أشك فيك»'];
+D['Développé par']=['Developed by','Desarrollado por','من تطوير'];
+const RE=new RegExp(Object.keys(D).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+let lang=get('localStorage','lang')||'fr';
+function tr(x){
+  const i=['en','es','ar'].indexOf(lang);if(i<0)return x;
+  const m=MOTS[x.trim()];return m?m[i]:x.replace(RE,k=>D[k][i]);
+}
+function translate(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  const names=V?V.players.map(p=>p.name):[];
+  while(n=w.nextNode()){
+    if(n.parentNode.closest('script,style,h1')||names.includes(n.nodeValue))continue;
+    if(n._fr===undefined||n.nodeValue!==n._out)n._fr=n.nodeValue;
+    n._out=tr(n._fr);if(n.nodeValue!==n._out)n.nodeValue=n._out;
+  }
+  if(root.querySelectorAll)root.querySelectorAll('input[placeholder]').forEach(e=>{e.dataset.fr=e.dataset.fr||e.placeholder;e.placeholder=tr(e.dataset.fr)});
+}
+function setLang(l){lang=l;put('localStorage','lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';translate(document.body)}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>translate(n.nodeType===3?m.target:n)))).observe(document.body,{childList:true,subtree:true});
+draw();
+setLang(lang);
+const intro=$('intro');
+let introTimer=setTimeout(closeIntro,13200);
+function closeIntro(){if(!intro||intro.hidden)return;clearTimeout(introTimer);intro.classList.add('leaving');setTimeout(()=>{intro.hidden=true;intro.classList.remove('leaving')},680)}
+$('skipIntro').addEventListener('click',closeIntro);
+
+</script>
+</body>
+</html>
